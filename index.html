@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>梅易灵境 · 心易三式</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-lite-webfont@1.6.0/style.min.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f3efe8 0%, #e6ddd2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'LXGW WenKai Lite', 'Segoe UI', 'Georgia', 'Times New Roman', serif;
+            padding: 12px;
+        }
+
+        /* 主容器 - 手机端一屏适配 */
+        .oracle-container {
+            max-width: 500px;
+            width: 100%;
+            background: rgba(255, 252, 245, 0.96);
+            backdrop-filter: blur(2px);
+            border-radius: 48px;
+            box-shadow: 0 20px 40px -15px rgba(60, 40, 20, 0.35);
+            overflow: hidden;
+            border: 1px solid #f2e6d8;
+            height: auto;
+            min-height: 540px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .inner-padding {
+            padding: 1.2rem 1.2rem 1rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            font-weight: 450;
+            text-align: center;
+            letter-spacing: 3px;
+            color: #7c5d43;
+            margin-bottom: 0.1rem;
+        }
+        .subtitle {
+            text-align: center;
+            font-size: 0.65rem;
+            color: #c2a081;
+            border-bottom: 1px solid #efe3d6;
+            display: inline-block;
+            width: auto;
+            margin: 0 auto 1rem;
+            padding-bottom: 5px;
+        }
+
+        /* tab 栏 */
+        .tab-bar {
+            display: flex;
+            gap: 8px;
+            background: #f2ebe3;
+            padding: 5px;
+            border-radius: 60px;
+            margin-bottom: 20px;
+        }
+        .tab {
+            flex: 1;
+            text-align: center;
+            background: transparent;
+            border: none;
+            padding: 8px 0;
+            border-radius: 50px;
+            font-family: 'LXGW WenKai Lite', serif;
+            font-weight: 500;
+            font-size: 0.85rem;
+            color: #8e6e53;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .tab.active {
+            background: #fef7ef;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            color: #5e3f2a;
+            font-weight: 600;
+        }
+
+        /* 面板 */
+        .panel {
+            display: none;
+            background: #fffcf7;
+            border-radius: 40px;
+            padding: 1rem 1rem 1.2rem;
+            margin-bottom: 16px;
+            border: 1px solid #f5ece2;
+        }
+        .panel.active-panel {
+            display: block;
+        }
+
+        .input-group {
+            margin: 8px 0 8px;
+        }
+        label {
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #b28b68;
+            margin-bottom: 6px;
+            display: block;
+        }
+        .time-box {
+            background: #f8f2ea;
+            border-radius: 50px;
+            padding: 10px 14px;
+            font-family: monospace;
+            text-align: center;
+            font-size: 0.85rem;
+            color: #6b4d33;
+            border: 1px solid #e7d8ca;
+        }
+        input {
+            width: 100%;
+            padding: 11px 16px;
+            border-radius: 50px;
+            border: 1px solid #e5d4c4;
+            background: #fffefa;
+            font-size: 1rem;
+            font-family: monospace;
+            text-align: center;
+            outline: none;
+        }
+        input:focus {
+            border-color: #cdae8e;
+            box-shadow: 0 0 0 2px #faf0e4;
+        }
+        .primary-btn {
+            width: 100%;
+            background: #decbb4;
+            border: none;
+            padding: 10px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #4d3827;
+            margin-top: 12px;
+            cursor: pointer;
+            transition: 0.12s linear;
+            font-family: 'LXGW WenKai Lite', serif;
+        }
+        .primary-btn:active {
+            transform: scale(0.97);
+            background: #d1bd9f;
+        }
+
+        /* 结果卡片 */
+        .result-card {
+            background: #fffcf8;
+            border-radius: 36px;
+            padding: 14px 16px;
+            margin-top: 6px;
+            border-left: 6px solid #ddcbb6;
+            min-height: 210px;
+            flex-shrink: 0;
+        }
+        /* 1.5秒动画遮罩 */
+        .result-card.animating {
+            position: relative;
+            overflow: hidden;
+        }
+        .result-card.animating::after {
+            content: "✨ 灵机转动 ...";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(252, 246, 238, 0.96);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            color: #b89879;
+            letter-spacing: 2px;
+            border-radius: 36px;
+            animation: softPulse 1s ease;
+        }
+        @keyframes softPulse {
+            0% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+
+        /* 结果文字渐出 */
+        .gua-title, .yao-visual, .explanation {
+            animation: fadeInRise 0.45s ease forwards;
+            opacity: 0;
+            transform: translateY(6px);
+        }
+        .gua-title { animation-delay: 0.1s; }
+        .yao-visual { animation-delay: 0.2s; }
+        .explanation { animation-delay: 0.35s; }
+        @keyframes fadeInRise {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .gua-title {
+            font-size: 1.4rem;
+            font-weight: 530;
+            color: #6b462c;
+            margin-bottom: 6px;
+        }
+        .yao-visual {
+            font-size: 1.3rem;
+            letter-spacing: 4px;
+            font-family: monospace;
+            color: #b8845a;
+            background: #fef6ed;
+            display: inline-block;
+            padding: 3px 12px;
+            border-radius: 50px;
+            margin-bottom: 10px;
+        }
+        .explanation {
+            color: #4f3a2a;
+            line-height: 1.55;
+            font-size: 0.85rem;
+            margin-top: 6px;
+            padding-top: 8px;
+            border-top: 1px solid #f0e1d2;
+        }
+        .book-answer-large {
+            font-size: 1.2rem;
+            font-weight: 470;
+            text-align: center;
+            padding: 14px 8px;
+        }
+        footer {
+            font-size: 0.55rem;
+            text-align: center;
+            color: #cfbaa2;
+            margin-top: 10px;
+        }
+
+        /* 手机短屏优化 */
+        @media (max-width: 480px) {
+            .inner-padding { padding: 1rem; }
+            .gua-title { font-size: 1.25rem; }
+            .explanation { font-size: 0.8rem; }
+            .tab { font-size: 0.8rem; padding: 6px 0; }
+        }
+    </style>
+</head>
+<body>
+<div class="oracle-container">
+    <div class="inner-padding">
+        <h1>🍃 梅易 · 灵境</h1>
+        <div style="text-align:center;"><span class="subtitle">心念所触 · 卦象独呈</span></div>
+
+        <div class="tab-bar">
+            <button class="tab active" data-method="time">⏳ 天时卦</button>
+            <button class="tab" data-method="word">✍️ 一字兆</button>
+            <button class="tab" data-method="book">📖 答案之书</button>
+        </div>
+
+        <div id="timePanel" class="panel active-panel">
+            <div class="input-group">
+                <label>🌙 此时此刻 · 天地气机</label>
+                <div class="time-box" id="liveMoment">—— 待时凝神 ——</div>
+                <button id="timeDivineBtn" class="primary-btn">✨ 感时应卦 ✨</button>
+            </div>
+        </div>
+
+        <div id="wordPanel" class="panel">
+            <div class="input-group">
+                <label>🌸 心有所念 · 一笔一字</label>
+                <input type="text" id="wordInput" maxlength="1" placeholder="例：安 / 归 / 渡" autocomplete="off">
+                <button id="wordDivineBtn" class="primary-btn">📜 随字起卦</button>
+            </div>
+        </div>
+
+        <div id="bookPanel" class="panel">
+            <div class="input-group">
+                <label>🎐 默念问题 · 随缘启卷</label>
+                <button id="bookPickBtn" class="primary-btn">🍃 翻开答案之书</button>
+            </div>
+        </div>
+
+        <div id="resultArea" class="result-card">
+            <div class="gua-title" id="resultTitle">静候缘起</div>
+            <div id="resultYao" class="yao-visual">⚊ ⚋ ⚊ ⚋ ⚊ ⚋</div>
+            <div id="resultText" class="explanation">择一法门，卦象将依时依字而生，天机独显。</div>
+        </div>
+        <footer>梅花易数 · 先天心法 | 卦为镜鉴，不在断命，而在启慧</footer>
+    </div>
+</div>
+
+<script>
+    // ========================= 梅花易数正统核心（修复动爻规则）=========================
+    // 八卦先天数：乾1 兑2 离3 震4 巽5 坎6 艮7 坤8
+    // 64卦完整辞库 (64卦俱全，每个卦独立白话解读)
+    const HEXAGRAM_DB = {
+        "11":{n:"乾为天",y:"⚊ ⚊ ⚊ ⚊ ⚊ ⚊",m:"刚健中正，自强不息。龙腾九天之象，正是施展抱负之时。坚守正道勇往直前，万事可成。需戒骄戒躁，居安思危。"},
+        "12":{n:"天泽履",y:"⚊ ⚊ ⚊ ⚊ ⚊ ⚋",m:"如履虎尾，谨慎行事。小心求证不可冒进，诚实守信虽有小险终能化吉。步步为营，遵循规则。"},
+        "13":{n:"天火同人",y:"⚊ ⚊ ⚊ ⚊ ⚋ ⚊",m:"同心协力，众志成城。光明磊落感召他人，利于合作与人际。团队协作、寻求盟友皆吉。"},
+        "14":{n:"天雷无妄",y:"⚊ ⚊ ⚊ ⚋ ⚋ ⚊",m:"真实无虚，顺其自然。不可妄动贪念，踏实耕耘必有回报。投机取巧反招意外之灾。"},
+        "15":{n:"天风姤",y:"⚊ ⚊ ⚊ ⚊ ⚊ ⚊",m:"不期而遇，缘分乍现。机遇突如其来须冷静分辨，切忌一时冲动。女壮勿娶之戒。"},
+        "16":{n:"天水讼",y:"⚊ ⚊ ⚊ ⚋ ⚊ ⚊",m:"争讼之象，口舌是非。慎防争执，退一步海阔天空。宜和解不宜对抗，有理也须让三分。"},
+        "17":{n:"天山遁",y:"⚊ ⚊ ⚊ ⚊ ⚋ ⚋",m:"退隐归藏，急流勇退。小人渐长君子宜隐，强行前进反受其害。保存实力以待时机。"},
+        "18":{n:"天地否",y:"⚊ ⚊ ⚊ ⚋ ⚋ ⚋",m:"阻塞不通，天地不交。凡事不顺宜守不宜攻，静心修养等待否极泰来。切忌盲目折腾。"},
+        "21":{n:"泽天夬",y:"⚊ ⚋ ⚊ ⚊ ⚊ ⚊",m:"决断明快，当断则断。清除小人扬善去恶，犹豫生患果决则吉。须合情合理不可偏激。"},
+        "22":{n:"兑为泽",y:"⚊ ⚋ ⚊ ⚊ ⚋ ⚊",m:"和悦相处，朋友讲习。沟通顺畅喜事临门，以柔克刚笑脸迎人。利于社交谈判教学。"},
+        "23":{n:"泽火革",y:"⚊ ⚋ ⚊ ⚊ ⚋ ⚋",m:"变革除旧，顺天应人。推翻旧制革新在即，改变带来新生。需取得众人信任不可蛮干。"},
+        "24":{n:"泽雷随",y:"⚊ ⚋ ⚊ ⚋ ⚋ ⚊",m:"随时变通，顺从大势。择善而从得贵人之助，不固执己见。追随明君或正确方向则吉。"},
+        "25":{n:"泽风大过",y:"⚊ ⚋ ⚊ ⚊ ⚊ ⚊",m:"过度之举，危如累卵。本末皆弱独立难支，不宜冒进大项目。须寻求外援谨慎前行。"},
+        "26":{n:"泽水困",y:"⚊ ⚋ ⚊ ⚋ ⚊ ⚊",m:"陷入困境，进退两难。穷困之时坚守正道，虽处低谷不改其志。忍耐智慧终能脱困。"},
+        "27":{n:"泽山咸",y:"⚊ ⚋ ⚊ ⚊ ⚋ ⚋",m:"感应相通，男女之情。少男少女情投意合，恋爱吉兆。真心换真情，人际易获好感。"},
+        "28":{n:"泽地萃",y:"⚊ ⚋ ⚊ ⚋ ⚋ ⚋",m:"人才汇聚，群英荟萃。聚集力量贵人相助，适合聚会合作招聘。众人拾柴火焰高。"},
+        "31":{n:"火天大有",y:"⚊ ⚋ ⚋ ⚊ ⚊ ⚊",m:"丰盛收获，天命所归。满而不溢富足安康，顺天应人。收获季节需善用财富不可骄奢。"},
+        "32":{n:"火泽睽",y:"⚊ ⚋ ⚋ ⚊ ⚋ ⚊",m:"乖离背离，意见不合。小事尚可大事难成，沟通不畅。求同存异不宜强力统一观点。"},
+        "33":{n:"离为火",y:"⚊ ⚋ ⚋ ⚊ ⚋ ⚋",m:"光明依附，如日方中。礼仪文明柔顺待人，展现才华。需依附明主或正确团队。"},
+        "34":{n:"火雷噬嗑",y:"⚊ ⚋ ⚋ ⚋ ⚋ ⚊",m:"咬合咀嚼，破除障碍。刑罚得当打通关节，像攻克难关。合法合理处理矛盾则吉。"},
+        "35":{n:"火风鼎",y:"⚊ ⚋ ⚋ ⚊ ⚊ ⚊",m:"鼎立新象，除旧布新。烹饪美食养贤之器，革新后巩固成果。任人唯贤事业稳定。"},
+        "36":{n:"火水未济",y:"⚊ ⚋ ⚋ ⚋ ⚊ ⚊",m:"事未成，混乱无序。阴阳失调等待时机，不宜妄动。先理清头绪再行动。"},
+        "37":{n:"火山旅",y:"⚊ ⚋ ⚋ ⚊ ⚋ ⚋",m:"行旅在外，漂泊不定。居无定所小心偷盗，出门宜低调。守正安身旅行者吉。"},
+        "38":{n:"火地晋",y:"⚊ ⚋ ⚋ ⚋ ⚋ ⚋",m:"旭日东升，晋升之象。前途光明加官进爵，事业上升期。把握机会忠心得赏识。"},
+        "41":{n:"雷天大壮",y:"⚋ ⚋ ⚊ ⚊ ⚊ ⚊",m:"声势浩大，壮大勿用。实力虽强切忌冲动，按计划步步为营。君子有所为有所不为。"},
+        "42":{n:"雷泽归妹",y:"⚋ ⚋ ⚊ ⚊ ⚋ ⚊",m:"婚嫁之卦，少女归男。情有所终但非正配，需留意感情中的妥协。结合可能不平等。"},
+        "43":{n:"雷火丰",y:"⚋ ⚋ ⚊ ⚊ ⚋ ⚋",m:"丰盛盛大，如日中天。光明普照但盛极必衰，事业鼎盛时须忧患意识。不可得意忘形。"},
+        "44":{n:"震为雷",y:"⚋ ⚋ ⚊ ⚋ ⚋ ⚊",m:"雷霆震动，临危不乱。变局惊惶中站稳脚跟，突发事件多但可化险为夷。警惕前行。"},
+        "45":{n:"雷风恒",y:"⚋ ⚋ ⚊ ⚊ ⚊ ⚊",m:"恒久不变，夫妻之道。持之以恒方能成功，感情事业皆应坚守初衷。忌三心二意。"},
+        "46":{n:"雷水解",y:"⚋ ⚋ ⚊ ⚋ ⚊ ⚊",m:"解脱困境，如释重负。危难散去贵人相助，往西南方更利。摆脱束缚吉兆。"},
+        "47":{n:"雷山小过",y:"⚋ ⚋ ⚊ ⚊ ⚋ ⚋",m:"小有过错，无伤大雅。宜下不宜上谨慎微调，犯小错无碍。不可大动干戈宜保守。"},
+        "48":{n:"雷地豫",y:"⚋ ⚋ ⚊ ⚋ ⚋ ⚋",m:"安乐祥和，悦乐怠慢。不可耽于逸乐当奋发，享受当下需节制。否则乐极生悲。"},
+        "51":{n:"风天小畜",y:"⚊ ⚊ ⚊ ⚊ ⚊ ⚋",m:"小有积蓄，密云不雨。力量不足等待酝酿，一点点囤积实力。不可冒大险。"},
+        "52":{n:"风泽中孚",y:"⚊ ⚊ ⚊ ⚊ ⚋ ⚊",m:"诚信待人，信及豚鱼。心有诚意万事通达，信誉是最好的通行证。承诺必践行。"},
+        "53":{n:"风火家人",y:"⚊ ⚊ ⚊ ⚊ ⚋ ⚋",m:"家庭和睦，各司其职。宜持家利内务，事业以内部团结为本。回归温暖。"},
+        "54":{n:"风雷益",y:"⚊ ⚊ ⚊ ⚋ ⚋ ⚊",m:"增益互利，助人为乐。利有攸往大吉，合作投资吉利。付出必有丰厚回报。"},
+        "55":{n:"巽为风",y:"⚊ ⚊ ⚊ ⚊ ⚊ ⚊",m:"无孔不入，顺从隐忍。谦逊受益随风而行，以柔克刚。利于传达命令商谈。"},
+        "56":{n:"风水涣",y:"⚊ ⚊ ⚊ ⚋ ⚊ ⚊",m:"涣散分离，人心离散。需要重新聚合拯济，建立新目标整合力量。团队涣散时用。"},
+        "57":{n:"风山渐",y:"⚊ ⚊ ⚊ ⚊ ⚋ ⚋",m:"循序渐进，鸿雁栖木。不可急躁按部就班，婚事事业皆须待时。不可逾越本分。"},
+        "58":{n:"风地观",y:"⚊ ⚊ ⚊ ⚋ ⚋ ⚋",m:"观察审视，临观求道。清查事物不可轻信，宜多看少动。静观其变后再决策。"},
+        "61":{n:"水天需",y:"⚋ ⚊ ⚊ ⚊ ⚊ ⚊",m:"等待时机，云上于天。时机未成熟需耐心，饮食宴乐待时而行。欲速则不达。"},
+        "62":{n:"水泽节",y:"⚋ ⚊ ⚊ ⚊ ⚋ ⚊",m:"节制之道，适当约束。苦节不可贞过犹不及，节制欲望。适度即可不可苛刻。"},
+        "63":{n:"水火既济",y:"⚋ ⚊ ⚊ ⚊ ⚋ ⚋",m:"事已成，初吉终乱。成功之时守成不易，阶段胜利稍有不慎便失败。须警惕。"},
+        "64":{n:"水雷屯",y:"⚋ ⚊ ⚊ ⚋ ⚋ ⚊",m:"创始艰难，破土萌芽。万事开头难，新生事物需扶持。耐心会度过难关。"},
+        "65":{n:"水风井",y:"⚋ ⚊ ⚊ ⚊ ⚊ ⚊",m:"养人育德，井养不穷。迁移改邑不改老井，稳守旧业。宜静不宜动。"},
+        "66":{n:"坎为水",y:"⚋ ⚊ ⚊ ⚋ ⚊ ⚊",m:"重重险陷，水流不盈。习坎维心亨，险中有诚信则可脱险。需智慧耐心。"},
+        "67":{n:"水山蹇",y:"⚋ ⚊ ⚊ ⚊ ⚋ ⚋",m:"跛足难行，险阻在前。利西南不利东北，艰难之时求助他人。见险能止为智。"},
+        "68":{n:"水地比",y:"⚋ ⚊ ⚊ ⚋ ⚋ ⚋",m:"相亲比附，群阴顺阳。水润土亲密无间，广结善缘。亲比贵人吉。"},
+        "71":{n:"山天大畜",y:"⚊ ⚋ ⚋ ⚊ ⚊ ⚊",m:"积蓄力量，厚积薄发。利涉大川蓄德养贤，日有进益。大器晚成不急于表现。"},
+        "72":{n:"山泽损",y:"⚊ ⚋ ⚋ ⚊ ⚋ ⚊",m:"减损自己，益于他人。损下益上适度即可，牺牲小我但不可过度。损害自身根基。"},
+        "73":{n:"山火贲",y:"⚊ ⚋ ⚋ ⚊ ⚋ ⚋",m:"修饰文饰，外华内朴。不可过分装饰返璞归真，外表重要但实质更重要。"},
+        "74":{n:"山雷颐",y:"⚊ ⚋ ⚋ ⚋ ⚋ ⚊",m:"颐养天年，自食其力。慎言语节饮食，养生之道。不可依赖他人洁身自好。"},
+        "75":{n:"山风蛊",y:"⚊ ⚋ ⚋ ⚊ ⚊ ⚊",m:"腐败惑乱，整顿革新。拯弊治乱先甲三日，弊病丛生需要大改革。任用能臣。"},
+        "76":{n:"山水蒙",y:"⚊ ⚋ ⚋ ⚋ ⚊ ⚊",m:"蒙昧初开，求学受教。匪我求童蒙，虚心学习。接受指教则吉。"},
+        "77":{n:"艮为山",y:"⚊ ⚋ ⚋ ⚊ ⚋ ⚋",m:"静止如山，当止则止。艮其背不获其身，不宜行动。止欲守静。"},
+        "78":{n:"山地剥",y:"⚊ ⚋ ⚋ ⚋ ⚋ ⚋",m:"剥落消退，小人当道。不利有所往顺而止之，阴盛阳衰。保存实力等待复生。"},
+        "81":{n:"地天泰",y:"⚋ ⚋ ⚋ ⚊ ⚊ ⚊",m:"天地交泰，小往大来。万事亨通吉无不利，顺利通达。最好时机宜进取。"},
+        "82":{n:"地泽临",y:"⚋ ⚋ ⚋ ⚊ ⚋ ⚊",m:"临近督导，以上临下。教思无穷容保民，亲临事务君子德风。适宜管理监督。"},
+        "83":{n:"地火明夷",y:"⚋ ⚋ ⚋ ⚊ ⚋ ⚋",m:"光明受伤，暗无天日。利艰贞韬光养晦，处于低谷。保存革命火种忍耐。"},
+        "84":{n:"地雷复",y:"⚋ ⚋ ⚋ ⚋ ⚋ ⚊",m:"一阳复始，七日来复。春回大地重生之象，走出低谷。复兴在即好消息将至。"},
+        "85":{n:"地风升",y:"⚋ ⚋ ⚋ ⚊ ⚊ ⚊",m:"破土而出，晋升亨通。积小成大顺风而上，事业学业步步高升。前程似锦。"},
+        "86":{n:"地水师",y:"⚋ ⚋ ⚋ ⚋ ⚊ ⚊",m:"行险用险，率师出征。忧劳兴国武人吉，竞争激烈。选用刚毅之人。"},
+        "87":{n:"地山谦",y:"⚋ ⚋ ⚋ ⚊ ⚋ ⚋",m:"谦逊自卑，高山平地。伟大之人更要谦卑，放低姿态反得崇高。吉无不利。"},
+        "88":{n:"坤为地",y:"⚋ ⚋ ⚋ ⚋ ⚋ ⚋",m:"厚德载物，柔顺包容。含章可贞顺势而为，配合与包容能达成目标。母性之卦。"}
+    };
+
+    const NUM_TO_GUA = ["","乾","兑","离","震","巽","坎","艮","坤"];
+
+    function getHexagramInfo(shangNum, xiaNum) {
+        let key = `${shangNum}${xiaNum}`;
+        let h = HEXAGRAM_DB[key];
+        if(h) return { name: h.n, yao: h.y, meaning: h.m };
+        return { name: `${NUM_TO_GUA[shangNum]}${NUM_TO_GUA[xiaNum]}`, yao: "⚊ ⚋ ⚊ ⚋ ⚊ ⚋", meaning: "幽微之象，静心思量。万物皆有时，待时而动。" };
+    }
+
+    // 核心：梅花易数起卦（修正动爻规则：余0为上爻6）
+    function divineWithNumbers(numA, numB, extraTag = "") {
+        let shang = ((numA % 8) + 7) % 8 + 1;
+        let xia  = ((numB % 8) + 7) % 8 + 1;
+        let total = numA + numB;
+        let movingRaw = total % 6;
+        let moving = (movingRaw === 0) ? 6 : movingRaw;   // 修正：余0为上爻(6)
+        let hex = getHexagramInfo(shang, xia);
+        let yaoVisual = hex.yao;
+        let movingDesc = "";
+        if(moving === 1) movingDesc = "初爻动，事情正在萌芽变化。";
+        else if(moving === 2) movingDesc = "二爻动，内在调整之机。";
+        else if(moving === 3) movingDesc = "三爻动，行动将见分晓。";
+        else if(moving === 4) movingDesc = "四爻动，上层或外部有变。";
+        else if(moving === 5) movingDesc = "五爻动，核心主导层变动。";
+        else if(moving === 6) movingDesc = "上爻动，事物发展至末端，或将转折。";
+        let extra = extraTag ? `「${extraTag}」` : "";
+        return { name: hex.name, yao: yaoVisual, explanation: `${hex.meaning} ${extra} ${movingDesc}` };
+    }
+
+    // 时间取数法（年月日时+毫秒，确保每次不同）
+    function getTimeSeeds() {
+        let now = new Date();
+        let y = now.getFullYear();
+        let m = now.getMonth()+1;
+        let d = now.getDate();
+        let h = now.getHours();
+        let ms = now.getMilliseconds();
+        let s1 = (y * 311 + m * 59 + d * 17 + h * 7 + ms) % 100000;
+        let s2 = (y * 271 + m * 43 + d * 23 + h * 13 + (999-ms)) % 99999;
+        return [s1+137, s2+369];
+    }
+
+    // 一字卦：unicode + 时分秒
+    function getWordSeeds(ch) {
+        let code = ch.charCodeAt(0);
+        let now = new Date();
+        let hour = now.getHours();
+        let minute = now.getMinutes();
+        let sec = now.getSeconds();
+        let seedA = (code * 131 + hour * 23 + minute * 11) % 99999;
+        let seedB = (code * 257 + sec * 37 + minute * 19) % 88888;
+        return [seedA+7, seedB+53];
+    }
+
+    // 答案之书库
+    const ANSWER_LIB = [
+        "是的，时机正好。","再等等，会有更好的机缘。","换个角度想想。","放下执念，答案自来。","行动胜于空想。","此刻宜静不宜动。",
+        "信任你的直觉。","小事或有波折，结局仍好。","回归内心，你已知道答案。","勇敢说出真实想法。","贵人就在身边。","付出必有回报。",
+        "保持耐心，果实未熟。","放下比较，专注自己。","崭新的开始。","放弃旧模式，才有新生。","相信自己。","顺其自然，水流花开。",
+        "未来一个月有转机。","不适合重大决定。","休息是为了走更远。","学习新技能能破局。","注意身体。","意外之喜在路上。",
+        "你走在正确的路上。","主动和解，关系回暖。","清理环境，好运自来。","心存感激，吸引丰盛。","暂缓财务决策。","朋友会伸出援手。",
+        "专注当下，一步步来。","肯定有好收获。","坚持原有计划。","退一步海阔天空。","敞开心扉。","黎明就在前方。","不要过度分析。",
+        "共情他人得支持。","好好休息。","答案藏在笑声里。","旧事已过重新开始。","危机藏机遇。","你比想象中强大。","做一点小改变。",
+        "不宜争辩，以和为贵。","爱情需要浪漫细节。","工作有人赏识你。","财运平稳上升。","童心是最好的答案。","阅读或独处得智慧。",
+        "不追求完美，完成更重要。","倾听内在声音。","心怀感恩。","专注可控的事。","拒绝内耗，立刻行动。","拥抱不确定性。",
+        "接受变化，顺应天意。","你的努力会被看见。","开启新合作。","旅途中好运。","说不是勇气。","庆祝小进步。","你需要一个拥抱。"
+    ];
+    function getRandomAnswer() { return ANSWER_LIB[Math.floor(Math.random() * ANSWER_LIB.length)]; }
+
+    // 动画与渲染
+    let animating = false;
+    function animateResult(callback) {
+        if(animating) return;
+        animating = true;
+        const rd = document.getElementById('resultArea');
+        rd.classList.add('animating');
+        setTimeout(() => {
+            rd.classList.remove('animating');
+            callback();
+            animating = false;
+        }, 1500);
+    }
+    function renderGua(gua) {
+        document.getElementById('resultTitle').innerHTML = gua.name;
+        document.getElementById('resultYao').innerHTML = gua.yao;
+        document.getElementById('resultText').innerHTML = gua.explanation;
+    }
+    function renderBook(ans) {
+        document.getElementById('resultTitle').innerHTML = "📖 答案之书 · 灵启";
+        document.getElementById('resultYao').innerHTML = "🌿 随缘  🌿";
+        document.getElementById('resultText').innerHTML = `<div style="font-size:1.1rem; text-align:center; padding:6px;">✨ “${ans}” ✨</div><div style="margin-top:8px; text-align:center;">此即心念所映之指引</div>`;
+    }
+
+    // 实时时钟
+    function updateClock() {
+        let d = new Date();
+        let str = `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}  ${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}:${d.getSeconds().toString().padStart(2,'0')}`;
+        let el = document.getElementById('liveMoment');
+        if(el) el.innerText = str + "  卦随时转";
+    }
+    setInterval(updateClock, 500); updateClock();
+
+    // 绑定事件
+    document.getElementById('timeDivineBtn').onclick = () => {
+        let s = getTimeSeeds();
+        let gua = divineWithNumbers(s[0], s[1], "天时应化");
+        animateResult(() => renderGua(gua));
+    };
+    document.getElementById('wordDivineBtn').onclick = () => {
+        let raw = document.getElementById('wordInput').value.trim();
+        if(!raw) { alert("输入一个汉字"); return; }
+        let ch = raw[0];
+        let s = getWordSeeds(ch);
+        let gua = divineWithNumbers(s[0], s[1], `字「${ch}」感通`);
+        animateResult(() => renderGua(gua));
+    };
+    document.getElementById('bookPickBtn').onclick = () => {
+        let ans = getRandomAnswer();
+        animateResult(() => renderBook(ans));
+    };
+
+    // 选项卡切换
+    const tabs = document.querySelectorAll('.tab');
+    const panels = { time: document.getElementById('timePanel'), word: document.getElementById('wordPanel'), book: document.getElementById('bookPanel') };
+    tabs.forEach(t => t.onclick = () => {
+        let m = t.getAttribute('data-method');
+        tabs.forEach(btn => btn.classList.remove('active'));
+        t.classList.add('active');
+        for(let k in panels) panels[k].classList.remove('active-panel');
+        panels[m].classList.add('active-panel');
+    });
+    // 初始化卦象
+    let initGua = divineWithNumbers(86, 43, "灵境初启");
+    renderGua(initGua);
+</script>
+</body>
+</html>
